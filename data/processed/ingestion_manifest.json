@@ -1,0 +1,50 @@
+{
+  "generated_at_utc": "2026-11-24T09:29:24Z",
+  "normalizer": "scripts/ingest_public_data.py",
+  "normalizer_version": 1,
+  "source_policy": "pinned_public_snapshots; MLPerf rounds stay separate; Rubin scenario assumptions are never overwritten",
+  "sources": {
+    "mlperf_v51": {
+      "url": "https://raw.githubusercontent.com/mlcommons/inference_results_v5.1/5ea4f62ef62536e6bf4d78a9b440fb9035ddfb4a/summary_results.json",
+      "local_path": "raw/mlperf/v5.1/summary_results.json",
+      "sha256": "68c19b46cf5a87f535beae81154d61c3d981fe850ae3d09af530c769b6e0cc68"
+    },
+    "mlperf_v61": {
+      "url": "https://raw.githubusercontent.com/mlcommons/inference_results_v6.1/6623c6c8bac460c46a8768ac261bc0889c9c7f13/summary.xlsx",
+      "local_path": "raw/mlperf/v6.1/summary.xlsx",
+      "sha256": "226adca4c8cf18b64d56d8fe27ead58b86933dcb157a3d3f55bb9ff5bd164972"
+    },
+    "exgentic_v1_card": {
+      "url": "https://huggingface.co/datasets/Exgentic/agent-llm-traces/resolve/70036b93a04e61b0ea2706a68b962f4f26774587/README.md",
+      "local_path": "raw/exgentic/v1/README.md",
+      "sha256": "5673e49cae3525e7b9b1415840a9827f4da5f7b0e153e201e7f915bde5fec8de"
+    }
+  },
+  "source_revisions": {
+    "mlperf_v5.1": "5ea4f62ef62536e6bf4d78a9b440fb9035ddfb4a",
+    "mlperf_v6.1": "6623c6c8bac460c46a8768ac261bc0889c9c7f13",
+    "exgentic_v1": "70036b93a04e61b0ea2706a68b962f4f26774587"
+  },
+  "counts": {
+    "mlperf_v5_1_datacenter_rows": 586,
+    "mlperf_v5_1_power_rows": 24,
+    "mlperf_v5_1_datacenter_wall_power_rows": 12,
+    "mlperf_v5_1_edge_wall_power_rows": 4,
+    "mlperf_v5_1_edge_energy_per_stream_rows": 8,
+    "mlperf_v6_1_datacenter_performance_rows": 226,
+    "mlperf_v6_1_power_rows_in_source": 0,
+    "exgentic_v1_card_total_traces": 1781,
+    "exgentic_v1_aggregate_groups": 16,
+    "exgentic_v1_raw_trace_sample_rows": 5
+  },
+  "exgentic_license": "cdla-permissive-2.0",
+  "notes": [
+    "MLPerf v5.1 summary_results.json includes 12 Datacenter power records; W is the submitted system-level AC-at-wall power under the MLPerf Power rules.",
+    "MLPerf v5.1 Energy Per Stream records are millijoules in the Edge suite and are kept separate from Datacenter Watts.",
+    "Energy per token/sample is derived only where a measured Watt value and matching throughput unit exist; it is not a separate MLCommons reported metric.",
+    "MLPerf v6.1 workbook is performance-only; no power values are inferred from TDP, throughput, supply ratings, or older rounds.",
+    "The Exgentic v1 README contains aggregate tables; input/output-token table statistics are for successful spans only.",
+    "Raw trace sample, when requested, retains counts and timestamps only; message text, outputs, tool arguments and results are discarded."
+  ],
+  "manual_power_import": null
+}

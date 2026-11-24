@@ -1,0 +1,95 @@
+{
+  "metadata": {
+    "project": "Vera Rubin AI Factory — Tokens-per-Watt & Dual-Tier Compute TCO Simulator",
+    "version": "1.0.0",
+    "currency": "USD",
+    "assumption_policy": "Public specifications, vendor claims, OEM power reference and editable modeling assumptions are explicitly separated.",
+    "references": {
+      "nvidia_vera_rubin_product": "https://www.nvidia.com/en-us/data-center/vera-rubin-nvl72/",
+      "nvidia_rubin_architecture": "https://developer.nvidia.com/blog/inside-nvidia-rubin-gpu-architecture-powering-the-era-of-agentic-ai/",
+      "coreweave_rubin_measurement": "https://www.coreweave.com/blog/nvidia-vera-rubin-nvl72-on-coreweave-10x-more-tokens-per-megawatt-than-blackwell",
+      "lenovo_rubin_nvl72_guide": "https://lenovopress.lenovo.com/lp2527-lenovo-nvidia-vera-rubin-nvl72",
+      "tsmc_cowos": "https://3dfabric.tsmc.com/english/dedicatedFoundry/technology/cowos.htm",
+      "lbl_data_center_energy": "https://eta.lbl.gov/publications/united-states-data-center-energy-2025",
+      "ashrae_ai_thermal": "https://www.ashrae.org/technical-resources/topics-and-initiatives/ai-data-center/energy-and-thermal-efficiency"
+    },
+    "source_checked_as_of": "2026-11-24"
+  },
+  "defaults": {
+    "facility_power_mw": 50.0,
+    "electricity_price_usd_per_kwh": 0.12,
+    "pue": 1.25,
+    "hardware_amortization_years": 4.0,
+    "reserve_fraction": 0.05,
+    "average_power_fraction": 0.82,
+    "serving_utilization": 0.72,
+    "revenue_usd_per_million_tokens": 5.0,
+    "days_per_year": 365.0,
+    "hours_per_day": 24.0
+  },
+  "factory": {
+    "standard_power_limits_mw": [
+      10.0,
+      50.0,
+      100.0
+    ],
+    "annual_operations_usd_per_rack": 90000.0,
+    "hardware_generations": {
+      "Hopper": {
+        "it_power_kw_per_rack": 80.0,
+        "tokens_per_second_per_rack": 60000.0,
+        "capex_usd_per_rack": 2500000.0,
+        "annual_maintenance_rate": 0.08,
+        "data_status": "illustrative_model_assumption",
+        "notes": "Generic rack-level workload throughput and cost proxy; not an H100 SKU specification or benchmark. Replace with measured serving results for the target model, context, precision and latency target."
+      },
+      "Blackwell Ultra": {
+        "it_power_kw_per_rack": 180.0,
+        "tokens_per_second_per_rack": 300000.0,
+        "capex_usd_per_rack": 5000000.0,
+        "annual_maintenance_rate": 0.08,
+        "data_status": "illustrative_model_assumption",
+        "notes": "Rack power is a configurable planning proxy. Throughput is an illustrative interpolation, not a vendor-published Blackwell Ultra token benchmark."
+      },
+      "Vera Rubin": {
+        "it_power_kw_per_rack": 187.0,
+        "tokens_per_second_per_rack": 2400000.0,
+        "capex_usd_per_rack": 6500000.0,
+        "annual_maintenance_rate": 0.08,
+        "data_status": "mixed_oem_power_reference_and_illustrative_throughput",
+        "notes": "187 kW uses Lenovo's OEM MaxQ NVL72 rack TDP reference, not a universal NVIDIA TDP. Throughput is an editable modeling assumption calibrated only to represent a high-efficiency case; it is not a guaranteed or directly measured tokens/s figure. NVIDIA's up-to-10x tokens/MW statement is workload- and configuration-specific."
+      }
+    }
+  },
+  "jevons": {
+    "base_tasks_per_day": 50000000.0,
+    "baseline_tokens_per_task": 2000.0,
+    "tokens_per_agent_step": 2000.0,
+    "price_elasticity": 0.7,
+    "baseline_token_price_usd_per_million": 5.0,
+    "routine_task_route_share": 0.65,
+    "light_model_energy_ratio": 0.2,
+    "light_model_price_ratio": 0.15,
+    "notes": "50 million daily tasks is an illustrative high-volume deployment case. Elasticity and routing ratios are scenario assumptions. The price response affects request/task volume; it does not imply that lower market prices automatically reduce joules per token."
+  },
+  "edge_cloud": {
+    "fleet_devices": 100000,
+    "requests_per_device_per_day": 50.0,
+    "tokens_per_request": 1200.0,
+    "days_per_year": 365.0,
+    "cloud_base_training_tokens_per_year": 1000000000000.0,
+    "synthetic_label_tokens_per_device_per_year": 2000000.0,
+    "rl_evaluation_tokens_per_device_per_year": 500000.0,
+    "cloud_joules_per_token": 0.8,
+    "cloud_pue": 1.25,
+    "cloud_platform_usd_per_million_tokens_ex_energy": 0.2,
+    "cloud_fixed_model_ops_usd_per_year": 250000.0,
+    "edge_inference_joules_per_token": 0.15,
+    "edge_idle_power_w_per_device": 2.5,
+    "edge_device_capex_usd": 450.0,
+    "edge_amortization_years": 4.0,
+    "edge_operations_usd_per_device_year": 30.0,
+    "electricity_price_usd_per_kwh": 0.12,
+    "notes": "Cloud/edge joules per token, model-build volume, device capex and service cost are editable planning assumptions, not universal silicon benchmarks. Cloud service cost excludes electricity to avoid double counting; fixed annual model operations are shown separately."
+  }
+}
