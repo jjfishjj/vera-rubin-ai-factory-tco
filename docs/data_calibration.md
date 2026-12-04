@@ -74,3 +74,34 @@ python scripts/ingest_public_data.py --mlperf-power-import path/to/official_powe
 - `data/processed/`：可直接用於 dashboard／分析的標準 CSV 與 manifest。
 - `data/templates/mlperf_power_import_template.csv`：人工補充官方功率資料的模板。
 - `dashboard/app.py`：公開資料表、來源限制、Agent profile 與可選能耗校準。
+- `models/nim_observability.py`、`dashboard/nim_dashboard.py`：NIM Prometheus／CSV 匿名測試匯入及比較邏輯與介面。
+
+## NVIDIA NIM Prometheus 匿名 workload 比較
+
+儀表板第 5 分頁「NIM 實測比較」支援兩種匯入方式：NIM `/v1/metrics` 前後快照，或每個 benchmark run 一列的標準化 CSV。原始快照只解析指定數值指標與 `model` 類標籤，不保存 prompt、回覆、工具參數或其他 labels；不要在自訂標籤中放入個人資料。整理後 CSV 的未識別欄位會被忽略。
+
+NVIDIA [NIM for LLMs Observability 文件](https://docs.nvidia.com/nim/large-language-models/1.10.0/observability.html)列出的原生指標包括：`prompt_tokens_total`、`generation_tokens_total`、`request_success_total`、`request_failure_total`、`time_to_first_token_seconds`、`time_per_output_token_seconds`、`e2e_request_latency_seconds`、`request_prompt_tokens`、`request_generation_tokens`、`num_requests_waiting`、`num_requests_running` 與 `gpu_cache_usage_perc`。Histogram 由 `_bucket`／`_sum`／`_count` 系列組成。
+
+### 匯入前後快照
+
+同一 NIM 程序／模型在測試開始與結束時各保存一次 metrics：
+
+```bash
+curl -fsS http://localhost:8000/v1/metrics -o nim-start.prom
+# 執行匿名 benchmark，並記錄相同測試區間的平均 IT 功率
+curl -fsS http://localhost:8000/v1/metrics -o nim-end.prom
+```
+
+在儀表板上傳兩份檔案，並填入匿名 workload ID、run ID、batch、量化、KV cache 策略、GPU 數、測試秒數及外部量測的平均 IT 功率。NIM 預設是 per-model 指標，不一定帶有 batch／量化／cache labels，因此這些欄位是使用者提供的實驗中繼資料，應對應該次實際部署設定。若同一份 snapshot 有多個模型，匯入會按模型分列。
+
+Counters 與 histogram buckets 以結束值減開始值；若 counter 下降，通常表示 NIM 重啟或 reset，匯入會拒絕該區間。佇列中的等待／執行請求數和 KV cache 使用率只取結束 snapshot，代表該時點，不是整段測試的最大值。Histogram P95 使用桶內線性內插，是估計值；若 P95 落在無上界的 `+Inf` bucket，則留空，不猜測尾端延遲。`request_success_total` 是成功 NIM request 計數；只有在一個 request 對應一個業務任務時，才適合作為「完成任務」分母。
+
+### 功耗、能效與成本口徑
+
+NIM 上述指標**不提供實測功率**。請以 DCGM／電表等外部來源提供測試區間平均 IT 功率；不要用 GPU TDP 或規格推測。此版本按輸入功率乘目前側欄 PUE 換算設施口徑，輸入邊界應涵蓋比較對象中一致的設備範圍；若只輸入 GPU 板卡功率，結果就只代表 GPU-only 能效與電費，不包含主機等其他 IT 耗電。
+
+- 設施 tokens/s/W = (prompt tokens + generation tokens) ÷ 測試秒數 ÷ (IT 平均功率 × PUE)。匯出也保留未乘 PUE 的 IT 口徑結果。
+- 每次成功任務成本 = (設施電費 + 非電力 GPU 成本) ÷ 成功任務數。非電力成本以 USD/GPU·小時計，可填折舊、維運或租用費；預設為 0，因此預設成本只計電費。
+- 匯入 CSV 的 P95、token、成功任務與功率欄位可直接填 benchmark 彙總值；模板位於 `data/templates/nim_benchmark_import_template.csv`。只填匿名 workload／run 名稱及數值，不附帶 trace 或逐字稿。
+
+匯入的 run 暫存在目前 Streamlit session 記憶體；重新連線後需重匯，必要時可先下載比較 CSV。若把此功能部署到遠端 Streamlit，匯入檔案會傳送至該 app 的伺服器處理，因此只上傳去識別化的彙總數據。

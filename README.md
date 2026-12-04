@@ -37,13 +37,15 @@ python scripts/export_scenarios.py --out outputs
 - `models/ai_factory_economics.py`：電力上限 → 預留容量 → 可裝機櫃數、Token/s、Tokens/W、每日 Token、營收與每百萬 Token 成本。
 - `models/jevons_agent_workload.py`：Agent 每任務步數、價格彈性、例行工作路由至輕量模型後的需求反彈、電費及受限供電下的未服務需求。
 - `models/data_calibration.py`：載入固定版 MLPerf／Exgentic 標準化資料，提供 Agent workload profile 與能耗參照，不覆寫 Rubin 假設。
+- `models/nim_observability.py`：差分解析 NVIDIA NIM Prometheus 前後快照，或驗證匿名 benchmark CSV；比較 token、P95 延遲、佇列、KV cache、tokens/W 與每次成功任務成本。
+- `dashboard/nim_dashboard.py`：NIM 快照／CSV 匯入介面與 workload 比較圖表；功率須由外部量測提供。
 - `models/edge_cloud_distillation_tco.py`：雲端訓練／合成標註／RL 評估與裝置端推論、待機能耗、電費和年度 TCO。
 - `scripts/ingest_public_data.py`：下載固定 source revisions、整理資料、產生 manifest 和 trace 數值摘要；支援手動 Power CSV 匯入。
 - `data/processed/`：MLPerf v5.1／v6.1 效能與功率、Exgentic 匯總／樣本，以及固定來源 manifest。
-- `dashboard/app.py`：四分頁互動儀表板，含公開資料、來源限制、Exgentic profile、敏感度曲線及 JSON/CSV 匯出。
+- `dashboard/app.py`：五分頁互動儀表板，新增 NIM 實測比較；含公開資料、來源限制、Exgentic profile、敏感度曲線及 JSON/CSV 匯出。
 - `docs/data_calibration.md`：固定來源、重現指令、校準單位、資料限制與人工匯入說明。
 - `docs/executive_brief.md`：封裝／載板、散熱、電力、企業 ROI 與風險決策摘要。
-- `tests/test_models.py`、`tests/test_public_data.py`：模型單調性、能量分配、固定快照解析、資料最小化、suite 篩選和手動匯入測試。
+- `tests/test_models.py`、`tests/test_public_data.py`、`tests/test_nim_observability.py`：模型單調性、公開快照解析、資料最小化、NIM counter/histogram 差分與成本能效計算。
 
 ## 建模口徑與限制
 
@@ -52,6 +54,8 @@ python scripts/export_scenarios.py --out outputs
 `Vera Rubin` 的 187 kW 使用 Lenovo 對其 NVL72 OEM 方案列出的 MaxQ 機櫃 TDP；這不是 NVIDIA 對所有系統的通用 TDP。NVIDIA 現行產品頁的 Rubin GPU 規格列 288 GB HBM4、19.2 TB/s HBM4 頻寬與 3 TB/s NVLink 6；NVIDIA 的高達 10x tokens/MW 宣稱依指定模型與條件比較，不能直接外推為任意部署的輸出速度。
 
 MLPerf v6.1 提供 Datacenter throughput 與 latency 效能列，但沒有功率欄；v5.1 的 Datacenter 插座端 AC 功率、Edge 瓦數、Edge 每串流 mJ 分開保存，不跨版本拼接。由 W ÷ 同筆 tokens/s 計算的 J/token 是推導值。Exgentic 的 Agent 統計限特定資料集和成功 spans，不能視為 Rubin 遙測或通用任務分布。Dashboard 預設保留 `scenarios.json` 的 Rubin 模擬值，選擇公開能耗時會明確標示來源，並只把 PUE 作模型換算；資料匯入不會自動更改 Rubin 參數。
+
+NIM 第五分頁使用 `/v1/metrics` 前後快照差分 token 與 latency histogram，並以外部平均 IT 功率計算設施口徑能效；NIM 不提供功耗或預設的 batch／量化／cache 策略標籤。詳細步驟、假設與限制見 [`docs/data_calibration.md`](docs/data_calibration.md)。
 
 ### 核心公式
 

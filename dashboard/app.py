@@ -22,6 +22,7 @@ from models.data_calibration import (  # noqa: E402
 )
 from models.edge_cloud_distillation_tco import simulate_edge_cloud_tco  # noqa: E402
 from models.jevons_agent_workload import simulate_jevons_agent_workload  # noqa: E402
+from dashboard.nim_dashboard import render_nim_tab  # noqa: E402
 
 st.set_page_config(page_title="Vera Rubin AI Factory TCO Simulator", layout="wide")
 
@@ -85,8 +86,8 @@ energy_per_million = (
     else 0.0
 )
 
-factory_tab, jevons_tab, edge_tab, data_tab = st.tabs([
-    "1｜電力受限 AI Factory", "2｜Agent 與傑文斯效應", "3｜雲端 × 邊緣 TCO", "4｜公開資料與校準"
+factory_tab, jevons_tab, edge_tab, data_tab, nim_tab = st.tabs([
+    "1｜電力受限 AI Factory", "2｜Agent 與傑文斯效應", "3｜雲端 × 邊緣 TCO", "4｜公開資料與校準", "5｜NIM 實測比較"
 ])
 
 with factory_tab:
@@ -422,6 +423,9 @@ with data_tab:
             st.dataframe(trace_sample[cols], width="stretch", hide_index=True)
 
     st.markdown("**可重現匯入：** `python scripts/ingest_public_data.py`；含固定 Exgentic offsets 的樣本：`python scripts/ingest_public_data.py --trace-sample-count 5`。詳見 [docs/data_calibration.md](../docs/data_calibration.md)。")
+
+with nim_tab:
+    render_nim_tab(electricity_price_usd_per_kwh=electricity_price, pue=pue)
 
 st.divider()
 export_summary = {
