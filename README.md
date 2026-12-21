@@ -44,6 +44,7 @@ python scripts/export_scenarios.py --out outputs
 - `data/processed/`：MLPerf v5.1／v6.1 效能與功率、Exgentic 匯總／樣本，以及固定來源 manifest。
 - `dashboard/app.py`：五分頁互動儀表板，新增 NIM 實測比較；含公開資料、來源限制、Exgentic profile、敏感度曲線及 JSON/CSV 匯出。
 - `docs/data_calibration.md`：固定來源、重現指令、校準單位、資料限制與人工匯入說明。
+- `docs/hosted_nim_pilot_2026-12-08.md`、`data/hosted_nim_pilot_2026-12-08/`：2026-12-08 hosted NIM API 試跑報告、去識別逐次資料及重跑程式；本次沒有 GPU/IT 功率量測，不能用於 tokens/W 或能效排名。
 - `docs/executive_brief.md`：封裝／載板、散熱、電力、企業 ROI 與風險決策摘要。
 - `tests/test_models.py`、`tests/test_public_data.py`、`tests/test_nim_observability.py`：模型單調性、公開快照解析、資料最小化、NIM counter/histogram 差分與成本能效計算。
 
@@ -56,6 +57,8 @@ python scripts/export_scenarios.py --out outputs
 MLPerf v6.1 提供 Datacenter throughput 與 latency 效能列，但沒有功率欄；v5.1 的 Datacenter 插座端 AC 功率、Edge 瓦數、Edge 每串流 mJ 分開保存，不跨版本拼接。由 W ÷ 同筆 tokens/s 計算的 J/token 是推導值。Exgentic 的 Agent 統計限特定資料集和成功 spans，不能視為 Rubin 遙測或通用任務分布。Dashboard 預設保留 `scenarios.json` 的 Rubin 模擬值，選擇公開能耗時會明確標示來源，並只把 PUE 作模型換算；資料匯入不會自動更改 Rubin 參數。
 
 NIM 第五分頁使用 `/v1/metrics` 前後快照差分 token 與 latency histogram，並以外部平均 IT 功率計算設施口徑能效；NIM 不提供功耗或預設的 batch／量化／cache 策略標籤。詳細步驟、假設與限制見 [`docs/data_calibration.md`](docs/data_calibration.md)。
+
+2026-12-08 的 NVIDIA hosted NIM 小型試跑比較併發 1 與 4，報告及逐次紀錄見 [`docs/hosted_nim_pilot_2026-12-08.md`](docs/hosted_nim_pilot_2026-12-08.md)。它只量到 client-side API 延遲、Token 與吞吐，沒有功率讀數，和需功率輸入的能效比較分開保存。
 
 ### 核心公式
 
