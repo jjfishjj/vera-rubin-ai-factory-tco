@@ -1,0 +1,131 @@
+{
+  "format": "hosted_nim_pilot_round2/v1",
+  "started_at_taipei": "2026-12-22T16:37:16+08:00",
+  "finished_at_taipei": "2026-12-22T16:37:36+08:00",
+  "provider": "NVIDIA API Catalog hosted NIM",
+  "pricing_label_at_test_time": "NVIDIA official model catalog currently labels this model as a Free Endpoint; testing stops on any HTTP/API/transport error, with no retries or purchases.",
+  "pricing_source": "https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "api_base": "https://integrate.api.nvidia.com/v1",
+  "model_requested": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "run_label": "attempt2_thinking_disabled",
+  "model_returned": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "test_design": {
+    "requests_per_condition_target": 12,
+    "conditions": [
+      "concurrency_1",
+      "concurrency_4"
+    ],
+    "max_tokens_measured": 128,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "warmup_max_tokens": 8,
+    "temperature": 0,
+    "warmup_requests_excluded": 1,
+    "matched_synthetic_prompts": true,
+    "prompt_source": "../hosted_nim_pilot_2026-12-08/run_pilot.py",
+    "prompt_set_sha256": "1e0734e82ed59b33977319476c89cf1e8ae27963cdae5ec1c60cca44959d6836",
+    "response_text_saved_locally": true,
+    "provider_request_ids_saved": false,
+    "retries": 0,
+    "stop_on_any_error": true
+  },
+  "condition_summaries": [
+    {
+      "condition": "concurrency_1",
+      "requests_sent": 12,
+      "successful_requests": 12,
+      "failed_requests": 0,
+      "wall_seconds": 14.192778,
+      "requests_per_second": 0.8455,
+      "latency_p50_seconds": 1.076116,
+      "latency_p95_seconds": 1.925829,
+      "latency_mean_seconds": 1.180847,
+      "latency_min_seconds": 0.837667,
+      "latency_max_seconds": 2.167193,
+      "prompt_tokens": 822,
+      "completion_tokens": 325,
+      "total_tokens": 1147,
+      "completion_tokens_per_second_wall": 22.898971,
+      "total_tokens_per_second_wall": 80.815752,
+      "outputs_at_cap": 0
+    },
+    {
+      "condition": "concurrency_4",
+      "requests_sent": 12,
+      "successful_requests": 12,
+      "failed_requests": 0,
+      "wall_seconds": 4.266445,
+      "requests_per_second": 2.812646,
+      "latency_p50_seconds": 1.149941,
+      "latency_p95_seconds": 1.488367,
+      "latency_mean_seconds": 1.17302,
+      "latency_min_seconds": 0.935921,
+      "latency_max_seconds": 1.745891,
+      "prompt_tokens": 822,
+      "completion_tokens": 309,
+      "total_tokens": 1131,
+      "completion_tokens_per_second_wall": 72.425635,
+      "total_tokens_per_second_wall": 265.091886,
+      "outputs_at_cap": 0
+    }
+  ],
+  "quality_assessment": {
+    "measured_successful_requests": 24,
+    "output_cap": 128,
+    "outputs_at_cap": 0,
+    "nonempty_final_answers": 24,
+    "finish_reason_stop_count": 24,
+    "reasoning_tokens_reported_sum": 0,
+    "strict_20_character_limit_pass_count_including_punctuation": 11,
+    "han_characters_20_limit_pass_count_excluding_punctuation": 18,
+    "one_sentence_count": 24,
+    "completeness_score_0_2_total": 42,
+    "factual_fidelity_score_0_2_total": 40,
+    "score_max_each_dimension": 48,
+    "by_condition": {
+      "concurrency_1": {
+        "n": 12,
+        "nonempty_answers": 12,
+        "finish_reason_stop": 12,
+        "outputs_at_cap": 0,
+        "strict_20_char_pass_including_punctuation": 5,
+        "han_characters_le20": 8,
+        "completeness_score_total": 22,
+        "factual_fidelity_score_total": 20
+      },
+      "concurrency_4": {
+        "n": 12,
+        "nonempty_answers": 12,
+        "finish_reason_stop": 12,
+        "outputs_at_cap": 0,
+        "strict_20_char_pass_including_punctuation": 6,
+        "han_characters_le20": 10,
+        "completeness_score_total": 20,
+        "factual_fidelity_score_total": 20
+      },
+      "overall": {
+        "n": 24,
+        "nonempty_answers": 24,
+        "finish_reason_stop": 24,
+        "outputs_at_cap": 0,
+        "strict_20_char_pass_including_punctuation": 11,
+        "han_characters_le20": 18,
+        "completeness_score_total": 42,
+        "factual_fidelity_score_total": 40
+      }
+    },
+    "method": "逐筆對照原始合成情境；完整度與事實忠實度各 0–2 分（2=關鍵變化/效果/限制完整且無實質偏差；1=有遺漏或輕微措辭失真；0=重大錯誤/核心缺漏）。字數合規嚴格計算非空白字元並含標點；另報漢字數(不含標點)。",
+    "completeness_and_quality_checked": true,
+    "status": "Reviewed all 24 non-warmup responses; see quality.csv.",
+    "failed_attempt_note": "Archived attempt1_reasoning_default: max_tokens=256 with default thinking; all 24 ended with finish_reason=length and empty visible content. Excluded from corrected-run quality/performance summaries."
+  },
+  "energy_measured": false,
+  "power_w": null,
+  "energy_kwh": null,
+  "energy_status": "未測量；hosted API 未提供本測試可用的 GPU/IT 功率遙測",
+  "latency_scope": "Client-observed request-to-complete-response; includes network/provider queue and model generation, not isolated server inference latency.",
+  "p95_note": "Empirical interpolated P95 from at most 12 observations per condition; a small pilot sample, not a high-confidence service-level estimate.",
+  "errors": [],
+  "stop_reason": null
+}
